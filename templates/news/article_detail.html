@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load news_tags %}
+
+{% block title %}{{ article.title }}{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+{% block body_class %}detail-page{% endblock %}
+
+{% block content %}
+<div class="reading-progress" aria-hidden="true"><span data-reading-progress></span></div>
+<article class="article">
+    <header class="article-head">
+        <div class="container">
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="{% url 'news:list' %}">Новости</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'news:list' %}?category={{ article.category.slug }}">{{ article.category.name }}</a>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">Материал № {{ article_number|pad2 }}</span>
+            </nav>
+            <div class="article-head-grid">
+                <div class="article-head-main">
+                    <div class="article-kicker">
+                        <span class="flag">{{ article.category.name }}</span>
+                        <span>Материал № {{ article_number|pad2 }} из {{ total_articles|pad2 }}</span>
+                        <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:'d.m.Y' }}</time>
+                    </div>
+                    <h1 class="article-title">{{ article.title }}</h1>
+                    <p class="article-deck">{{ article.excerpt }}</p>
+                </div>
+
+                <aside class="spec-box spec-box--article" aria-label="Карточка материала">
+                    <div class="spec-head">
+                        <span class="bookend" aria-hidden="true"></span>
+                        <span>Карточка материала</span>
+                        <span>М-{{ article_number|pad2 }}</span>
+                    </div>
+                    <dl class="spec-rows">
+                        <div><dt>Рубрика</dt><dd>{{ article.category.name }}</dd></div>
+                        <div><dt>Дата</dt><dd>{{ article.published_at|date:"d.m.Y" }}</dd></div>
+                        <div><dt>Чтение</dt><dd>{{ article.reading_time }} мин</dd></div>
+                        <div><dt>Статус</dt><dd>В ленте</dd></div>
+                    </dl>
+                    <button class="copy-button" type="button" data-copy-link data-copy-url="{{ request.build_absolute_uri }}">
+                        <span>Скопировать ссылку</span>
+                    </button>
+                </aside>
+            </div>
+        </div>
+    </header>
+
+    <div class="container article-layout">
+        <div class="article-body">
+            {{ article.body|linebreaks }}
+        </div>
+
+        {% if article.category.description %}
+        <aside class="article-note">
+            <span class="note-tag">Рубрика</span>
+            <p><strong>{{ article.category.name }}.</strong> {{ article.category.description }}.</p>
+        </aside>
+        {% endif %}
+
+        <footer class="article-footer">
+            <a class="back-link" href="{% url 'news:list' %}"><span aria-hidden="true">←</span> Вернуться к ленте</a>
+            <button class="button button--outline" type="button" data-copy-link data-copy-url="{{ request.build_absolute_uri }}">
+                <span>Поделиться новостью</span>
+            </button>
+        </footer>
+    </div>
+</article>
+
+{% if previous_article or next_article %}
+<nav class="article-navigation container" aria-label="Соседние новости">
+    {% if previous_article %}
+    <a class="article-nav-card" href="{{ previous_article.get_absolute_url }}">
+        <span class="article-nav-label"><span aria-hidden="true">←</span> Предыдущая новость</span>
+        <strong>{{ previous_article.title }}</strong>
+        <time datetime="{{ previous_article.published_at|date:'Y-m-d' }}">{{ previous_article.published_at|date:'d.m.Y' }}</time>
+    </a>
+    {% else %}<div></div>{% endif %}
+    {% if next_article %}
+    <a class="article-nav-card article-nav-card--next" href="{{ next_article.get_absolute_url }}">
+        <span class="article-nav-label">Следующая новость <span aria-hidden="true">→</span></span>
+        <strong>{{ next_article.title }}</strong>
+        <time datetime="{{ next_article.published_at|date:'Y-m-d' }}">{{ next_article.published_at|date:'d.m.Y' }}</time>
+    </a>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% if related_articles %}
+<section class="related-section">
+    <div class="container">
+        <div class="related-head">
+            <div>
+                <p class="kicker"><span class="flag">Читайте также</span><span class="kicker-note">Из той же рубрики</span></p>
+                <h2 class="related-title">Ещё из рубрики «{{ article.category.name }}»</h2>
+            </div>
+            <a class="text-link" href="{% url 'news:list' %}?category={{ article.category.slug }}">Все материалы рубрики <span aria-hidden="true">→</span></a>
+        </div>
+        <ol class="feed-list feed-list--compact">
+            {% for item in related_articles %}
+                {% include 'news/includes/feed_item.html' with article=item number=forloop.counter lead=False %}
+            {% endfor %}
+        </ol>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

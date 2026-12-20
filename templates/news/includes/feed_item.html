@@ -1,0 +1,29 @@
+{% load news_tags %}
+<li class="feed-item{% if lead %} feed-item--lead{% endif %}">
+    <div class="feed-index" aria-hidden="true">
+        <span class="feed-num">{{ number|pad2 }}</span>
+    </div>
+    <article class="feed-body">
+        <div class="feed-main">
+            <div class="feed-meta">
+                <span class="feed-rubric"><i class="marker" aria-hidden="true"></i>{{ article.category.name }}</span>
+                <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:'d.m.Y' }}</time>
+                <span>{{ article.reading_time }} мин чтения</span>
+            </div>
+            <h3 class="feed-item-title"><a href="{{ article.get_absolute_url }}">{{ article.title }}</a></h3>
+            <p class="feed-excerpt">{{ article.excerpt }}</p>
+            <a class="read-link" href="{{ article.get_absolute_url }}">Читать материал <span class="read-arrow" aria-hidden="true">→</span></a>
+        </div>
+        {% if lead %}
+        <aside class="fact-box" aria-label="Паспорт материала">
+            <p class="fact-head">Паспорт материала</p>
+            <dl class="fact-rows">
+                <div><dt>Рубрика</dt><dd>{{ article.category.name }}</dd></div>
+                <div><dt>Дата</dt><dd>{{ article.published_at|date:"d.m.Y" }}</dd></div>
+                <div><dt>Чтение</dt><dd>{{ article.reading_time }} мин</dd></div>
+                <div><dt>Номер</dt><dd>№ {{ number|pad2 }}{% if total_articles %} / {{ total_articles|pad2 }}{% endif %}</dd></div>
+            </dl>
+        </aside>
+        {% endif %}
+    </article>
+</li>

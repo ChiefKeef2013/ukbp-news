@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load news_tags %}
+
+{% block title %}{% if active_category %}{{ active_category.name }}{% else %}Новости предприятия{% endif %}{% endblock %}
+{% block body_class %}home-page{% endblock %}
+
+{% block content %}
+<section class="masthead">
+    <div class="container masthead-grid">
+        <div class="masthead-main">
+            <div class="masthead-kicker">
+                <span class="flag">Лента публикаций</span>
+                <span class="kicker-note">АО «УКБП» · Ульяновск</span>
+            </div>
+            <h1 class="masthead-title">Новости<br><span class="outline">предприятия</span></h1>
+            <p class="masthead-deck">Важные события, профессиональные достижения и корпоративная жизнь АО «УКБП» — в одной ленте.</p>
+            <ul class="masthead-meta" aria-label="Сводка ленты">
+                <li><i class="marker" aria-hidden="true"></i>Обновлено: {% if latest_article %}{{ latest_article.published_at|date:"d.m.Y" }}{% else %}—{% endif %}</li>
+                <li><i class="marker" aria-hidden="true"></i>Публикаций: {{ total_articles|pad2 }}</li>
+                <li><i class="marker" aria-hidden="true"></i>Чтение ленты: ~{{ total_reading_time }} мин</li>
+            </ul>
+        </div>
+
+        <aside class="spec-box" aria-label="Спецификация ленты">
+            <div class="spec-head">
+                <span class="bookend" aria-hidden="true"></span>
+                <span>Спецификация ленты</span>
+                <span>ЛУ-01</span>
+            </div>
+            <dl class="spec-rows">
+                <div><dt>Предприятие</dt><dd>АО «УКБП»</dd></div>
+                <div><dt>Город</dt><dd>Ульяновск, ул. Крымова</dd></div>
+                <div><dt>Публикаций</dt><dd>{{ total_articles|pad2 }}</dd></div>
+                <div><dt>Рубрик</dt><dd>{{ categories|length|pad2 }}</dd></div>
+                <div><dt>Архив</dt><dd>{% if available_years %}{{ available_years|last|date:"Y" }}–{{ available_years|first|date:"Y" }}{% else %}—{% endif %}</dd></div>
+                <div><dt>Формат</dt><dd>Лента новостей</dd></div>
+            </dl>
+        </aside>
+    </div>
+</section>
+
+<section class="feed-section" id="news-feed">
+    <div class="container">
+        <div class="feed-head">
+            <div>
+                <p class="kicker"><span class="flag">Лента</span><span class="kicker-note">Публикации предприятия</span></p>
+                <h2 class="feed-title">{% if active_category %}{{ active_category.name }}{% elif query %}Результаты поиска{% else %}Все новости{% endif %}</h2>
+            </div>
+            <p class="feed-count">Найдено: <strong>{{ result_count|pad2 }}</strong></p>
+        </div>
+
+        <div class="filter-panel" id="rubrics">
+            <form class="search-form" method="get" action="{% url 'news:list' %}" role="search" data-search-form>
+                <label class="field field--search">
+                    <span class="field-label">Поиск по ленте</span>
+                    <span class="field-control">
+                        <input type="search" name="q" value="{{ query }}" placeholder="Заголовок или ключевое слово" autocomplete="off" data-search-input>
+                        {% if query %}<button class="search-clear" type="button" aria-label="Очистить поиск" data-clear-search>×</button>{% endif %}
+                    </span>
+                </label>
+                {% if category_slug %}<input type="hidden" name="category" value="{{ category_slug }}">{% endif %}
+                <label class="field field--year">
+                    <span class="field-label">Год публикации</span>
+                    <span class="field-control field-control--select">
+                        <select name="year" data-auto-submit>
+                            <option value="">Все годы</option>
+                            {% for year in available_years %}
+                            <option value="{{ year|date:'Y' }}" {% if selected_year == year.year %}selected{% endif %}>{{ year|date:'Y' }}</option>
+                            {% endfor %}
+                        </select>
+                    </span>
+                </label>
+                <button class="button button--ink search-submit" type="submit">Найти</button>
+            </form>
+
+            <div class="category-filter">
+                <span class="field-label">Рубрики</span>
+                <div class="chips">
+                    <a class="chip {% if not category_slug %}is-active{% endif %}" data-category="" href="?{% query_transform category='' page='' %}">Все рубрики<span class="chip-count">{{ total_articles|pad2 }}</span></a>
+                    {% for category in categories %}
+                    <a class="chip {% if category_slug == category.slug %}is-active{% endif %}" data-category="{{ category.slug }}" href="?{% query_transform category=category.slug page='' %}">
+                        <i class="chip-marker" aria-hidden="true"></i>{{ category.name }}<span class="chip-count">{{ category.article_count|pad2 }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if is_filtered %}
+            <div class="active-filters">
+                <span>Активные фильтры{% if query %}: запрос «{{ query }}»{% endif %}{% if active_category %}{% if query %} · {% else %}: {% endif %}рубрика «{{ active_category.name }}»{% endif %}{% if selected_year %}{% if query or active_category %} · {% else %}: {% endif %}{{ selected_year }} год{% endif %}</span>
+                <a href="{% url 'news:list' %}">Сбросить всё <span aria-hidden="true">×</span></a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if articles %}
+        <ol class="feed-list">
+            {% for article in articles %}
+                {% if forloop.first and page_obj.number == 1 %}
+                    {% include 'news/includes/feed_item.html' with article=article number=page_obj.start_index|add:forloop.counter0 lead=True %}
+                {% else %}
+                    {% include 'news/includes/feed_item.html' with article=article number=page_obj.start_index|add:forloop.counter0 lead=False %}
+                {% endif %}
+            {% endfor %}
+        </ol>
+        {% include 'news/includes/pagination.html' %}
+        {% else %}
+        <div class="empty-state">
+            <p class="empty-code" aria-hidden="true">00</p>
+            <h3>Новости не найдены</h3>
+            <p>Попробуйте изменить поисковый запрос, выбрать другую рубрику или сбросить фильтры.</p>
+            <a class="button button--ink" href="{% url 'news:list' %}">Показать все новости</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

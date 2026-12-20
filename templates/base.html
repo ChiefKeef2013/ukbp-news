@@ -1,0 +1,115 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F2EEE6">
+    <meta name="description" content="{% block meta_description %}Новости, события и достижения АО «УКБП» в Ульяновске.{% endblock %}">
+    <title>{% block title %}Новости предприятия{% endblock %} · УКБП</title>
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="preload" href="{% static 'fonts/russo-one-normal-400-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'fonts/literata-normal-400-700-cyrillic.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#main-content">Перейти к содержанию</a>
+
+    <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="gemRed" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FF4A2A"/>
+                <stop offset="1" stop-color="#C2170B"/>
+            </linearGradient>
+            <linearGradient id="gemDark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#3A3F42"/>
+                <stop offset="1" stop-color="#0F1417"/>
+            </linearGradient>
+            <symbol id="kret-mark" viewBox="0 0 240 182">
+                <rect x="84" y="22" width="72" height="72" transform="rotate(45 120 58)" fill="url(#gemRed)"/>
+                <rect x="21" y="88" width="72" height="72" transform="rotate(45 57 124)" fill="url(#gemDark)"/>
+                <rect x="147" y="88" width="72" height="72" transform="rotate(45 183 124)" fill="url(#gemDark)"/>
+            </symbol>
+            <symbol id="kret-mark-inverse" viewBox="0 0 240 182">
+                <rect x="84" y="22" width="72" height="72" transform="rotate(45 120 58)" fill="url(#gemRed)"/>
+                <rect x="21" y="88" width="72" height="72" transform="rotate(45 57 124)" fill="#E8E2D2"/>
+                <rect x="147" y="88" width="72" height="72" transform="rotate(45 183 124)" fill="#E8E2D2"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <div class="topline">
+        <div class="container topline-inner">
+            <span>АО «Ульяновское конструкторское бюро приборостроения»</span>
+            <span>г. Ульяновск, ул. Крымова</span>
+        </div>
+    </div>
+
+    <header class="site-header" data-header>
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'news:list' %}" aria-label="УКБП — КРЭТ · Новости предприятия — на главную">
+                <span class="brand-word">УКБП</span>
+                <svg class="brand-mark" viewBox="0 0 240 182" aria-hidden="true" focusable="false"><use href="#kret-mark"></use></svg>
+                <span class="brand-word">КРЭТ</span>
+                <span class="brand-sub">Новости<br>предприятия</span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
+                <span class="menu-toggle-open">Меню</span>
+                <span class="menu-toggle-close">Закрыть</span>
+            </button>
+
+            <nav class="site-nav" id="site-navigation" aria-label="Основная навигация" data-navigation>
+                <a href="{% url 'news:list' %}" {% if request.resolver_match.url_name == 'list' %}aria-current="page"{% endif %}>Лента</a>
+                <a href="{% url 'news:list' %}#rubrics">Рубрики</a>
+                <a href="#about">О предприятии</a>
+                <button class="nav-search" type="button" data-focus-search>
+                    <span>Поиск</span>
+                    <kbd>/</kbd>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer" id="about">
+        <div class="container footer-top">
+            <div class="footer-brand">
+                <a class="brand brand--inverse" href="{% url 'news:list' %}" aria-label="УКБП — КРЭТ · Новости предприятия — на главную">
+                    <span class="brand-word">УКБП</span>
+                    <svg class="brand-mark" viewBox="0 0 240 182" aria-hidden="true" focusable="false"><use href="#kret-mark-inverse"></use></svg>
+                    <span class="brand-word">КРЭТ</span>
+                </a>
+                <p class="footer-desc">Ульяновское конструкторское бюро приборостроения. Информационный интерфейс корпоративных новостей.</p>
+            </div>
+            <nav class="footer-col" aria-label="Навигация в подвале">
+                <h2>Разделы</h2>
+                <a href="{% url 'news:list' %}">Лента новостей</a>
+                <a href="{% url 'news:list' %}#rubrics">Рубрики</a>
+                <a href="/admin/">Управление контентом</a>
+            </nav>
+            <div class="footer-col">
+                <h2>Предприятие</h2>
+                <p>г. Ульяновск, ул. Крымова</p>
+                <p>Акционерное общество «Ульяновское конструкторское бюро приборостроения»</p>
+            </div>
+        </div>
+        <div class="container footer-colophon">
+            <p>Колонтитул · Учебный проект. Не является официальным сайтом АО «УКБП»</p>
+            <p>Гарнитуры: Russo One · Literata · IBM Plex Mono · Палитра: #F2EEE6 · #111111 · #FF3A1F</p>
+        </div>
+        <div class="container footer-bottom">
+            <span>© {% now "Y" %} УКБП · Новости предприятия</span>
+            <span>Спецификация: лента публикаций</span>
+        </div>
+    </footer>
+
+    <button class="back-to-top" type="button" aria-label="Наверх" data-back-to-top>↑</button>
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+</body>
+</html>
